@@ -1,0 +1,52 @@
+# Compose di visualizzatore per il NAS OpenMediaVault.
+# Si incolla nel plugin compose di OMV (Services → Compose → Files), si
+# sostituiscono i valori segnati con ESEMPIO, poi Pull e Up.
+# Attenzione: i valori veri si scrivono solo in OMV, mai in questo file.
+# Per aggiornare: cambiare il numero di versione in "image", Pull, Up.
+
+services:
+  visualizzatore:
+    # Attenzione: sempre un numero di versione, mai "latest", così si
+    # vede quale versione gira e si torna indietro rimettendo la precedente.
+    image: ghcr.io/perni24/visualizzatore:v0.0.1
+
+    container_name: visualizzatore
+
+    # Riparte dopo un errore e dopo un riavvio del NAS,
+    # ma non se è stato fermato a mano.
+    restart: unless-stopped
+
+    # ESEMPIO: numeri dell'utente e del gruppo con cui gira il programma.
+    # Sul NAS li mostra il comando "id nome-utente". Non root: basta un
+    # utente che possa leggere la cartella dei manga.
+    user: "1234:1234"
+
+    # Porta del NAS : porta del container.
+    # L'app è su http://<indirizzo del NAS>:8081
+    ports:
+      - "8081:8081"
+
+    environment:
+      # Cartella dei manga dentro il container: è il volume qui sotto.
+      MANGA_DIR: "/manga"
+
+    volumes:
+      # Cartella del NAS (source) montata nel container (target).
+      - type: bind
+        # ESEMPIO: percorso della cartella che contiene i manga.
+        source: /srv/disco-di-esempio/cartella-di-esempio/manga
+        target: /manga
+        # Il programma può leggere i manga, non modificarli né cancellarli.
+        read_only: true
+        bind:
+          # Attenzione: se il percorso è sbagliato, Docker si rifiuta di
+          # partire invece di creare una cartella vuota.
+          create_host_path: false
+
+    # Log di Docker: al massimo 3 file da 100 MB, poi il più vecchio
+    # si cancella. Senza, il file dei log crescerebbe per sempre.
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "3"

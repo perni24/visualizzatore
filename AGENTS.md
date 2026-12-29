@@ -53,17 +53,14 @@ Non vanno trattati come regole né risolti con valori scelti da soli, nemmeno se
 ### Libreria
 
 - [ ] **Come sono organizzate le cartelle delle light novel** sul NAS (serie, volumi, capitoli, nomi dei file). Serve un esempio reale prima di scrivere il codice che le legge.
-- [ ] Percorso della cartella dei manga sul NAS, da scrivere nel file compose.
 - [ ] Copertine. Idea: la prima pagina, caricata solo quando compare sullo schermo, senza creare miniature sul NAS.
 - [ ] Immagini dentro le light novel: se ci sono e dove stanno.
 
 ### Lettore
 
-- [ ] Manga: pagina singola, doppia o scorrimento verticale; direzione di lettura (da destra a sinistra); zoom.
-- [ ] Quante pagine precaricare. Idea: le 2 o 3 successive.
+- [ ] Manga: zoom.
 - [ ] Light novel: quali regolazioni offrire (carattere, dimensione, margini, tema).
 - [ ] Libreria JavaScript per trasformare il Markdown in HTML. Attenzione: i testi possono contenere HTML e codice; il risultato va ripulito prima di mostrarlo.
-- [ ] Aspetto dell'elenco dei capitoli e del lettore (mockup da approvare).
 
 ### Segnalibro
 
@@ -77,7 +74,6 @@ Non vanno trattati come regole né risolti con valori scelti da soli, nemmeno se
 - [ ] Accesso solo da casa o anche da Tailscale; login sì o no. Senza login la porta non deve mai essere raggiungibile da Internet.
 - [ ] Volume Docker. Idea: in **sola lettura**, così l'app non può modificare né cancellare i file.
 - [ ] Utente e permessi con cui gira il container. Idea: non root, come in `omv_photo`.
-- [ ] Costruzione e pubblicazione dell'immagine. Idea: come in `omv_photo` (GitHub Actions a ogni tag, `ghcr.io`, `alpine:3`, mai `latest`).
 
 ### Test e licenze
 

@@ -1,0 +1,35 @@
+name: Rilascio
+
+on:
+  push:
+    tags: ["v*"]
+
+# I permessi non elencati sono negati.
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - run: ./build.sh
+
+      # I valori di GitHub passano da env: scritti dentro i comandi, un valore
+      # potrebbe diventare un comando.
+      - name: Costruisce e pubblica l'immagine
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+          IMAGE: ghcr.io/perni24/visualizzatore:${{ github.ref_name }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+          docker build -t "$IMAGE" dist/
+          docker push "$IMAGE"

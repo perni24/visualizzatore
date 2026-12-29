@@ -27,6 +27,20 @@ Per ogni decisione: la scelta, il motivo e le alternative scartate.
 - **Stesse pagine** per telefono e computer, che si adattano alla larghezza.
 - **Navigazione**: una **pagina HTML separata** per ogni schermata, collegate da normali link. Motivo: Indietro, ricarica e segnalibri li gestisce il browser. Scartata la pagina unica aggiornata da JavaScript: passaggi un po' più fluidi, ma quelle funzioni andrebbero programmate.
 
+## Lettore dei manga
+
+- **Modalità**: **pagina singola** e **scorrimento verticale**, a scelta di chi legge. Scartata la pagina doppia: sul telefono le pagine sarebbero troppo piccole.
+- **Direzione a pagina singola**: **avanti a destra**, come un libro italiano. Motivo: è il gesto più naturale per chi usa l'app. Scartato avanti a sinistra, come nel manga di carta. Le vignette restano come sono disegnate, da destra a sinistra.
+- **Cambio di pagina**: a pagina singola si tocca o si fa clic su un lato dello schermo (destra avanti, sinistra indietro) oppure si usano le frecce della tastiera, con lo stesso verso; nello scorrimento verticale si scorre e basta.
+- **Barra in alto**: **sempre visibile**, con link ai capitoli, titolo e tema. Motivo: i comandi sono sempre a portata di mano. Scartata la barra che scorre via: più spazio per le pagine, ma per usarla bisogna tornare in cima.
+- **Caricamento nello scorrimento verticale**: **man mano che si scorre** (`loading="lazy"`), quante pagine in anticipo lo decide il browser. Motivo: meno dati e meno lavoro per il NAS. Scartato tutto il capitolo subito: nessuna attesa dopo l'apertura, ma si scarica anche ciò che non si legge.
+- **Scelta della modalità**: un **pulsante nella barra**, con l'icona della modalità a cui si passa. La scelta resta salvata **nel browser** e vale per tutti i manga; all'inizio c'è lo scorrimento. Motivo: ogni dispositivo può avere la sua, come per il tema. Scartati la scelta manga per manga (da rifare per ognuno) e la scelta non ricordata.
+- **Dimensione a pagina singola**: la pagina **sta tutta nello schermo**. Motivo: si legge senza scorrere. Scartata la larghezza piena: testi più grandi, ma sul computer si dovrebbe scorrere ogni pagina.
+- **Pagine in anticipo a pagina singola**: **2**. Motivo: la pagina dopo è di solito già pronta, con pochi dati sprecati. Scartate 1 (possibili attese) e 3 (più dati).
+- **Numero di pagina**: a pagina singola, nella barra, come "3 / 65". Motivo: si vede quanto manca alla fine.
+- **Cambio di capitolo**: due pulsanti **dopo l'ultima pagina**, successivo in evidenza e precedente sotto; a pagina singola stanno in una schermata finale, e una uguale c'è **prima della prima pagina**, con il precedente in evidenza. Motivo: compaiono quando servono e un tocco di troppo non cambia capitolo. Scartate le frecce nella barra: sempre raggiungibili, ma sul telefono la barra è già piena.
+- **Ordine di sviluppo**: prima lo scorrimento verticale, poi la pagina singola. Motivo: è il più semplice, perché scorrere lo sa già fare il browser.
+
 ## Tecnologia
 
 - **Nome**: `visualizzatore`; modulo Go `github.com/perni24/visualizzatore`. Motivo: è già il nome del repository e vale anche per le light novel. Scartato `omv_manga`: troppo stretto quando arriveranno.
@@ -38,6 +52,17 @@ Per ogni decisione: la scelta, il motivo e le alternative scartate.
 - **Distribuzione**: container Docker sul NAS OMV.
 - **Porta**: `8081`. Motivo: la `8080` del NAS è già usata da `omv_photo`. Scartata la `8090`: nessun vantaggio, meno facile da ricordare.
 - **Progetto separato** da `omv_photo`: repository, container e porta propri, così un problema in uno non tocca l'altro.
+
+## Container e rilascio
+
+Come in `omv_photo`, per avere un solo modo di pubblicare.
+
+- **L'immagine la costruisce GitHub Actions**, a ogni tag di versione, e la pubblica su `ghcr.io/perni24/visualizzatore`. Motivo: il NAS non compila nulla. Scartata la costruzione sul NAS: lenta su quel processore.
+- **Solo numeri di versione, mai `latest`**. Motivo: si vede quale versione gira e si torna indietro rimettendo la precedente.
+- **Solo le azioni ufficiali di GitHub** (`checkout` e `setup-go`), il resto sono comandi `docker`. Motivo: meno codice altrui con il permesso di pubblicare.
+- **Base `alpine:3`**. Motivo: piccola, aggiornata a ogni rilascio e con una shell per guardare dentro il container.
+- **Compilazione in `build.sh`**, fuori dal Dockerfile. Motivo: gli stessi controlli e lo stesso comando sul PC e su GitHub, senza bisogno di Docker sul PC.
+- **Nel compose del repository solo dati di esempio**: percorsi, dischi e utenti veri si scrivono in OMV. Motivo: i dati del NAS non devono finire su GitHub.
 
 ## NAS
 
