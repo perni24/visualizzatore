@@ -1,24 +1,17 @@
 const params = new URLSearchParams(location.search);
 const manga = params.get("manga") ?? "";
 const chapter = params.get("chapter") ?? "";
-const pagesUrl = `/api/manga/${encodeURIComponent(manga)}/chapters/${encodeURIComponent(chapter)}/pages`;
+const startPage = params.get("page");
 const message = document.getElementById("message");
 const header = document.querySelector("header");
 const pages = document.getElementById("pages");
 const images = pages.getElementsByTagName("img");
 const pagesAhead = 2;
+const saveDelay = 3000;
 let currentPage;
-
-async function fetchPages() {
-  const response = await fetch(pagesUrl);
-  if (response.status === 404) {
-    return null;
-  }
-  if (!response.ok) {
-    throw new Error(`Il server ha risposto ${response.status}`);
-  }
-  return response.json();
-}
+let pageToSave;
+let savedPage;
+let saveTimer;
 
 function showHeader() {
   const title = chapterTitle(chapter);
@@ -33,7 +26,8 @@ function showPages(names) {
     // Prima di src: altrimenti il browser può iniziare subito a scaricare l'immagine.
     image.loading = "lazy";
     image.alt = `Pagina ${index + 1}`;
-    image.src = `${pagesUrl}/${encodeURIComponent(name)}`;
+    image.dataset.name = name;
+    image.src = `${pagesUrl(manga, chapter)}/${encodeURIComponent(name)}`;
     pages.append(image);
   });
   message.textContent = names.length === 0 ? "Nessuna pagina trovata." : "";
@@ -103,6 +97,7 @@ function showPage(page) {
   currentPage?.classList.remove("current");
   page.classList.add("current");
   currentPage = page;
+  trackPage(page);
 
   const pageNumber = document.getElementById("page-number");
   const index = [...images].indexOf(page);
@@ -121,6 +116,37 @@ function showPage(page) {
 function pageOnScreen() {
   const top = header.getBoundingClientRect().bottom;
   return [...pages.children].find((page) => page.getBoundingClientRect().bottom > top);
+}
+
+function trackPage(page) {
+  // Le schermate di cambio capitolo non hanno nome: resta valida l'ultima pagina letta.
+  if (!page?.dataset.name || page === pageToSave) {
+    return;
+  }
+  pageToSave = page;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(savePage, saveDelay);
+}
+
+function savePage() {
+  if (pageToSave === savedPage) {
+    return;
+  }
+  savedPage = pageToSave;
+  saveBookmark(manga, { chapter, page: savedPage.dataset.name });
+}
+
+function handleScroll() {
+  if (currentMode() === "scroll") {
+    trackPage(pageOnScreen());
+  }
+}
+
+function handleExit() {
+  // Un capitolo aperto per sbaglio e chiuso subito non deve spostare il segnalibro.
+  if (savedPage) {
+    savePage();
+  }
 }
 
 function toggleMode() {
@@ -164,15 +190,29 @@ async function start() {
   document.getElementById("mode-button").addEventListener("click", toggleMode);
   document.addEventListener("click", handleClick);
   document.addEventListener("keydown", handleKey);
+  document.addEventListener("scroll", handleScroll);
+  // Sul telefono, cambiando app, l'uscita dalla pagina può non essere mai segnalata.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      handleExit();
+    }
+  });
+  window.addEventListener("pagehide", handleExit);
   try {
-    const names = await fetchPages();
+    const names = await fetchPages(manga, chapter);
     if (names === null) {
       message.textContent = "Capitolo non trovato.";
       return;
     }
     showPages(names);
+    const firstPage = [...images].find((image) => image.dataset.name === startPage) ?? images[0];
     if (currentMode() === "single") {
-      showPage(images[0]);
+      showPage(firstPage);
+    } else {
+      if (firstPage !== images[0]) {
+        firstPage.scrollIntoView();
+      }
+      handleScroll();
     }
   } catch (error) {
     console.error(error);

@@ -5,7 +5,7 @@ Per ogni decisione: la scelta, il motivo e le alternative scartate.
 ## Prima versione
 
 - **Solo manga**: elenco dei manga, elenco dei capitoli, lettura. Motivo: le light novel richiedono un lettore diverso e una libreria per il Markdown.
-- **Rimandati**: light novel e segnalibro.
+- **Rimandate**: le light novel.
 
 ## Contenuti
 
@@ -22,7 +22,8 @@ Per ogni decisione: la scelta, il motivo e le alternative scartate.
 ## Aspetto
 
 - **Elenco dei manga**: **solo titoli**, uno per riga. Motivo: basta l'elenco dei nomi, senza aprire i CBZ. Rimandata la griglia di copertine: più bella, ma richiede prima la lettura dei CBZ.
-- **Elenco dei capitoli**: uno per riga, con titoli come **"Capitolo 1 (Vol. 1)"**, ricavati dal browser dal nome del file; se il nome non segue lo schema si mostra intero. Motivo: il nome intero ripete il titolo del manga su ogni riga. Scartati il nome intero (lungo sul telefono), la divisione per volume (più codice, si può aggiungere dopo) e la griglia compatta (riquadri piccoli da toccare).
+- **Elenco dei capitoli**: **raggruppati per volume**, in gruppi che si aprono e si chiudono; i volumi con più di **15** capitoli si dividono in gruppi di 15. All'inizio è aperto il gruppo del segnalibro, altrimenti il primo. Motivo: con più di 100 capitoli l'elenco intero è troppo lungo. Scartati i soli gruppi di 15 (non seguono i volumi), le pagine con le frecce e "mostra altri" (troppi tocchi per i capitoli lontani).
+- **Titoli dei capitoli**: "Capitolo 1" dentro il volume e **"Capitolo 1 (Vol. 1)"** altrove, ricavati dal browser dal nome del file; se il nome non segue lo schema si mostra intero. Motivo: il nome intero ripete il titolo del manga ed è lungo sul telefono.
 - **Tema**: chiaro o scuro; all'inizio segue il dispositivo, poi un **pulsante** (sole per passare al chiaro, luna per passare allo scuro) lo cambia e la scelta resta salvata **nel browser** (`localStorage`). Motivo: il tema dipende dal dispositivo su cui si legge e il NAS non deve salvare nulla. Scartati un terzo stato "automatico" (più clic e più codice) e la scelta non ricordata (da rifare a ogni caricamento).
 - **Stesse pagine** per telefono e computer, che si adattano alla larghezza.
 - **Navigazione**: una **pagina HTML separata** per ogni schermata, collegate da normali link. Motivo: Indietro, ricarica e segnalibri li gestisce il browser. Scartata la pagina unica aggiornata da JavaScript: passaggi un po' più fluidi, ma quelle funzioni andrebbero programmate.
@@ -40,6 +41,16 @@ Per ogni decisione: la scelta, il motivo e le alternative scartate.
 - **Numero di pagina**: a pagina singola, nella barra, come "3 / 65". Motivo: si vede quanto manca alla fine.
 - **Cambio di capitolo**: due pulsanti **dopo l'ultima pagina**, successivo in evidenza e precedente sotto; a pagina singola stanno in una schermata finale, e una uguale c'è **prima della prima pagina**, con il precedente in evidenza. Motivo: compaiono quando servono e un tocco di troppo non cambia capitolo. Scartate le frecce nella barra: sempre raggiungibili, ma sul telefono la barra è già piena.
 - **Ordine di sviluppo**: prima lo scorrimento verticale, poi la pagina singola. Motivo: è il più semplice, perché scorrere lo sa già fare il browser.
+
+## Lettori e segnalibro
+
+- **Chi legge**: si **sceglie il nome da un elenco, senza password**; il browser lo ricorda (`localStorage`) e si può cambiare. Motivo: l'app è per la famiglia e basta distinguere i segnalibri. Scartati nome e password (molto più codice e password da custodire) e nessun nome (un computer condiviso mescola i segnalibri). Limite: chiunque può scegliere il nome di un altro.
+- **Elenco dei nomi**: variabile d'ambiente **`READERS`**, obbligatoria, con le regole di `omv_photo`: `a-z`, `0-9`, `-` e `_`, da 1 a 32 caratteri; un nome non valido o ripetuto ferma l'avvio. Motivo: il nome diventa quello di un file, e un errore di battitura si scopre subito.
+- **Segnalibro**: per ogni manga l'ultimo capitolo e la pagina, salvati **sul NAS**. Motivo: si inizia su un dispositivo e si continua su un altro. Scartato il browser: vale solo su quel dispositivo.
+- **"Continua"**: un pulsante in cima all'**elenco dei capitoli**, con capitolo e pagina. Motivo: è il più semplice. Scartato nell'elenco dei manga: un tocco in meno, ma l'elenco diventa più pieno.
+- **Formato**: **un file JSON per lettore**, letto e scritto in un solo punto del codice. Motivo: pochi dati, nessuna libreria. Scartato SQLite: utile per cronologia e statistiche, che oggi non servono; il passaggio resta possibile.
+- **Cartella dei segnalibri**: **separata da quella dei manga**. Motivo: l'app deve scriverci, mentre i manga si leggono soltanto. La indica la variabile d'ambiente **`DATA_DIR`**, obbligatoria. Scartata la variabile facoltativa: un errore nel compose si noterebbe solo quando il segnalibro non c'è.
+- **Quando si salva**: dopo **3 secondi** sulla stessa pagina e quando si esce, se il capitolo è rimasto aperto abbastanza da salvare almeno una volta. Motivo: sfogliando veloce il NAS riceve una sola richiesta, e un capitolo aperto per sbaglio non sposta il segnalibro. Scartati il salvataggio a ogni pagina (troppe scritture) e solo all'uscita (se il browser si chiude di colpo il punto si perde).
 
 ## Tecnologia
 

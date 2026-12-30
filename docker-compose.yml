@@ -29,6 +29,10 @@ services:
     environment:
       # Cartella dei manga dentro il container: è il volume qui sotto.
       MANGA_DIR: "/manga"
+      # Cartella dei segnalibri dentro il container: è il secondo volume.
+      DATA_DIR: "/data"
+      # ESEMPIO: chi legge, separati da virgola. Ammessi a-z, 0-9, - e _.
+      READERS: "anna,marco"
 
     volumes:
       # Cartella del NAS (source) montata nel container (target).
@@ -41,6 +45,14 @@ services:
         bind:
           # Attenzione: se il percorso è sbagliato, Docker si rifiuta di
           # partire invece di creare una cartella vuota.
+          create_host_path: false
+      # Segnalibri: l'unica cartella in cui il programma scrive.
+      - type: bind
+        # ESEMPIO: cartella da creare a mano, fuori da quella dei manga, in
+        # cui l'utente indicato in "user" possa scrivere.
+        source: /srv/disco-di-esempio/cartella-di-esempio/segnalibri
+        target: /data
+        bind:
           create_host_path: false
 
     # Log di Docker: al massimo 3 file da 100 MB, poi il più vecchio

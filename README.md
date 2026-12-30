@@ -4,18 +4,18 @@ Web app per leggere dal browser i manga salvati su un NAS.
 
 ## Avvio in locale
 
-Serve Go, nella versione indicata in `go.mod` o successiva. La variabile `MANGA_DIR` indica la cartella dei manga.
+Serve Go, nella versione indicata in `go.mod` o successiva. La variabile `MANGA_DIR` indica la cartella dei manga, `DATA_DIR` quella dei segnalibri, `READERS` i nomi di chi legge, separati da virgola. In sviluppo i segnalibri vanno in `data`: la cartella è nel repository, il suo contenuto no.
 
 Windows (PowerShell):
 
 ```powershell
-$env:MANGA_DIR = "C:\percorso\manga"; go run .
+$env:MANGA_DIR = "C:\percorso\manga"; $env:DATA_DIR = "data"; $env:READERS = "anna,marco"; go run .
 ```
 
 Debian:
 
 ```bash
-MANGA_DIR=/percorso/manga go run .
+MANGA_DIR=/percorso/manga DATA_DIR=data READERS=anna,marco go run .
 ```
 
 Poi si apre <http://localhost:8081>.
@@ -36,7 +36,8 @@ L'esito si vede nella scheda **Actions** del repository. Un tag pubblicato non s
 ## Installazione sul NAS
 
 1. Incollare `docker-compose.yml` nel plugin compose di OMV (Services → Compose → Files).
-2. Sostituire i valori segnati con `ESEMPIO`: solo in OMV, non nel file del repository.
-3. **Pull**, poi **Up**. L'app è su `http://<indirizzo del NAS>:8081`.
+2. Creare la cartella dei segnalibri, in cui possa scrivere l'utente indicato in `user`.
+3. Sostituire i valori segnati con `ESEMPIO`: solo in OMV, non nel file del repository.
+4. **Pull**, poi **Up**. L'app è su `http://<indirizzo del NAS>:8081`.
 
 Per aggiornare si cambia la versione in `image`, poi **Pull** e **Up**.

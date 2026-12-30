@@ -62,11 +62,6 @@ Non vanno trattati come regole né risolti con valori scelti da soli, nemmeno se
 - [ ] Light novel: quali regolazioni offrire (carattere, dimensione, margini, tema).
 - [ ] Libreria JavaScript per trasformare il Markdown in HTML. Attenzione: i testi possono contenere HTML e codice; il risultato va ripulito prima di mostrarlo.
 
-### Segnalibro
-
-- [ ] Se ricordare il punto di lettura e dove. Opzioni: nel browser (semplice, ma solo su quel dispositivo) oppure sul NAS (vale su tutti i dispositivi, ma il server deve salvare dati).
-- [ ] Se servono più utenti e come distinguerli.
-
 ### Server, rete e container
 
 - [ ] Verificare che la porta `8081` sia libera sul NAS, prima della pubblicazione.

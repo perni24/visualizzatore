@@ -25,6 +25,13 @@ function showManga(names) {
 
 async function start() {
   try {
+    const reader = localStorage.getItem("reader");
+    // Il nome salvato può essere stato tolto dall'elenco sul NAS.
+    if (!(await fetchReaders()).includes(reader)) {
+      location.replace("/who.html");
+      return;
+    }
+    document.getElementById("reader-link").textContent = reader;
     showManga(await fetchManga());
   } catch (error) {
     console.error(error);

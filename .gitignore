@@ -1,1 +1,5 @@
+# I segnalibri salvati in sviluppo restano fuori; .gitkeep serve perché Git non
+# conserva le cartelle vuote.
+/data/*
+!/data/.gitkeep
 /dist/

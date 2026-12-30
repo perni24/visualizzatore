@@ -7,11 +7,13 @@
   <link rel="stylesheet" href="/style.css">
   <!-- Senza defer: il tema va applicato prima di disegnare la pagina, altrimenti lampeggia quello sbagliato. -->
   <script src="/theme.js"></script>
+  <script src="/reader-common.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
 <body>
   <header>
     <h1>Manga</h1>
+    <a id="reader-link" class="reader-name" href="/who.html" title="Cambia lettore"></a>
     <button id="theme-button" class="icon-button" type="button">
       <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="12" cy="12" r="4"/>

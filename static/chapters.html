@@ -8,6 +8,7 @@
   <!-- Senza defer: il tema va applicato prima di disegnare la pagina, altrimenti lampeggia quello sbagliato. -->
   <script src="/theme.js"></script>
   <script src="/chapter-common.js" defer></script>
+  <script src="/bookmark.js" defer></script>
   <script src="/chapters.js" defer></script>
 </head>
 <body>
@@ -24,7 +25,8 @@
     </button>
   </header>
   <h1 id="manga-title"></h1>
+  <a id="continue-link" class="main-link" hidden></a>
   <p id="message">Caricamento…</p>
-  <ul id="chapter-list" class="list"></ul>
+  <div id="chapter-groups"></div>
 </body>
 </html>

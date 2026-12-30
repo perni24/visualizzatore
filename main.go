@@ -17,11 +17,26 @@ const address = ":8081"
 var embeddedFiles embed.FS
 
 func main() {
-	mangaDir, err := readMangaDir()
+	mangaDir, err := readFolder("MANGA_DIR")
 	if err != nil {
 		log.Fatal(err)
 	}
 	log.Printf("Cartella dei manga: %s", mangaDir)
+
+	dataDir, err := readFolder("DATA_DIR")
+	if err != nil {
+		log.Fatal(err)
+	}
+	store, err := openBookmarkStore(dataDir)
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Printf("Cartella dei segnalibri: %s", dataDir)
+
+	readers, err := readReaders()
+	if err != nil {
+		log.Fatal(err)
+	}
 
 	pageFiles, err := fs.Sub(embeddedFiles, "static")
 	if err != nil {
@@ -29,6 +44,9 @@ func main() {
 	}
 
 	http.Handle("GET /", http.FileServerFS(pageFiles))
+	http.HandleFunc("GET /api/readers", handleReaderList(readers))
+	http.HandleFunc("GET /api/readers/{reader}/bookmarks", handleBookmarks(readers, store))
+	http.HandleFunc("PUT /api/readers/{reader}/bookmarks/{manga}", handleSaveBookmark(mangaDir, readers, store))
 	http.HandleFunc("GET /api/manga", handleMangaList(mangaDir))
 	http.HandleFunc("GET /api/manga/{manga}/chapters", handleChapterList(mangaDir))
 	http.HandleFunc("GET /api/manga/{manga}/chapters/{chapter}/pages", handlePageList(mangaDir))
@@ -38,18 +56,18 @@ func main() {
 	log.Fatal(http.ListenAndServe(address, nil))
 }
 
-func readMangaDir() (string, error) {
-	dir := os.Getenv("MANGA_DIR")
+func readFolder(variable string) (string, error) {
+	dir := os.Getenv(variable)
 	if dir == "" {
-		return "", errors.New("la variabile d'ambiente MANGA_DIR non è impostata")
+		return "", fmt.Errorf("la variabile d'ambiente %s non è impostata", variable)
 	}
 
 	info, err := os.Stat(dir)
 	if err != nil {
-		return "", fmt.Errorf("MANGA_DIR non è leggibile: %w", err)
+		return "", fmt.Errorf("%s non è leggibile: %w", variable, err)
 	}
 	if !info.IsDir() {
-		return "", fmt.Errorf("MANGA_DIR non è una cartella: %s", dir)
+		return "", fmt.Errorf("%s non è una cartella: %s", variable, dir)
 	}
 	return dir, nil
 }
